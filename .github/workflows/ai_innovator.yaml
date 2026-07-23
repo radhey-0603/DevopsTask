@@ -42,14 +42,21 @@ jobs:
       - name: 'Synthesise Dockerfile'
         run: |
             set -e
-            mkdir -p hello_world
-            cat << EOF > hello_world/Dockerfile
-            FROM alpine:latest
-            RUN echo "Howdy!" 
+            mkdir -p ai_innovator
+            cat << EOF > ai_innovator/Dockerfile
+            FROM python:3
+            WORKDIR /app
+            COPY requirements.txt
+
+            RUN pip install --no-cache-dir -r requirements.txt
+            COPY . .
+
+            EXPOSE 8080
+            CMD ["streamlit", "run", "app.py", "--server.port=8080", "--server.address=0.0.0.0"]
             EOF
 
       - name: 'Build Image'
-        run: docker build -t us-central1-docker.pkg.dev/hack-team-ai-innovators/helloworld/helloworld ./hello_world
+        run: docker build -t us-central1-docker.pkg.dev/hack-team-ai-innovators/ai_innovator/ai_innovator ./ai_innovator
 
       - name: 'Push Image'
-        run: docker push us-central1-docker.pkg.dev/hack-team-ai-innovators/helloworld/helloworld
+        run: docker push us-central1-docker.pkg.dev/hack-team-ai-innovators/ai_innovator/ai_innovator

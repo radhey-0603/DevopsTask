@@ -12,15 +12,18 @@ class GitHubAgent:
     Agent for interacting with GitHub: managing branches, committing files,
     pushing to remote, and creating pull requests.
     """
-    def __init__(self, repo_path: str = "."):
+    def __init__(self, repo_path="."):
         self.repo_path = os.path.abspath(repo_path)
         self.repo = Repo(self.repo_path)
-        
-        self.github_token = os.environ.get("GITHUB_TOKEN")
-        
-        # Extract owner/repo from remote origin URL
-        self.repo_full_name = self._get_repo_full_name()
 
+        self.github_token = os.getenv("GITHUB_TOKEN")
+        self.repo_full_name = os.getenv("GITHUB_REPO")
+
+        if not self.github_token:
+            raise Exception("Missing GITHUB_TOKEN")
+
+        if not self.repo_full_name:
+            raise Exception("Missing GITHUB_REPO")
     def _get_repo_full_name(self) -> str:
         """Extract 'owner/repo' from git remote origin URL."""
         try:
@@ -116,17 +119,27 @@ variable "gcp_region" {
         logger.info(f"Committed changes: {commit.hexsha}")
         return commit.hexsha
         
-    def push_branch(self, branch_name: str) -> None:
-        """Push the branch to the remote repository."""
+    def push_branch(self, branch_name: str):
+        repo = os.getenv("GITHUB_REPO")
+        token = os.getenv("GITHUB_TOKEN")
+
+        remote_url = f"https://{token}@github.com/{repo}.git"
+
         try:
-            origin = self.repo.remote(name="origin")
-            # We need to push the new branch to origin
-            origin.push(refspec=f"{branch_name}:{branch_name}", set_upstream=True)
-            logger.info(f"Pushed branch {branch_name} to origin.")
+            if "temp-origin" in [r.name for r in self.repo.remotes]:
+                self.repo.delete_remote("temp-origin")
+
+            remote = self.repo.create_remote("temp-origin", remote_url)
+
+            remote.push(
+                refspec=f"{branch_name}:{branch_name}",
+                set_upstream=True
+            )
+
+            self.repo.delete_remote("temp-origin")
+
         except Exception as e:
-            logger.error(f"Failed to push branch: {e}")
-            # We might be in a detached head or remote might be broken locally, but we don't crash
-            pass
+            raise Exception(f"Push failed: {e}")
 
     def create_pull_request(self, branch_name: str, title: str, body: str) -> str:
         """Create a pull request via GitHub REST API."""

@@ -1,13 +1,3 @@
-terraform {
-  required_version = ">= 1.0"
-  required_providers {
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 5.0"
-    }
-  }
-}
-
 resource "google_cloud_run_v2_service" "main" {
   name     = var.service_name
   location = var.region
@@ -40,10 +30,10 @@ resource "google_cloud_run_v2_service" "main" {
   }
 }
 
-resource "google_cloud_run_v2_service_iam_member" "noauth" {
+resource "google_cloud_run_v2_service_iam_member" "public_access" {
   count    = var.allow_unauthenticated ? 1 : 0
-  location = google_cloud_run_v2_service.main.location
   project  = google_cloud_run_v2_service.main.project
+  location = google_cloud_run_v2_service.main.location
   name     = google_cloud_run_v2_service.main.name
   role     = "roles/run.invoker"
   member   = "allUsers"

@@ -1,11 +1,11 @@
 variable "project_id" {
-  description = "The GCP project ID"
+  description = "The GCP project ID to deploy resources in"
   type        = string
   default     = null
 }
 
 variable "region" {
-  description = "The GCP region for the Cloud SQL instance"
+  description = "The GCP region to deploy resources into"
   type        = string
   default     = "us-central1"
 }
@@ -23,13 +23,13 @@ variable "database_version" {
 }
 
 variable "tier" {
-  description = "The machine tier/type for the Cloud SQL instance"
+  description = "The machine type / tier for the Cloud SQL instance"
   type        = string
   default     = "db-custom-2-7680"
 }
 
-variable "disk_size" {
-  description = "The size of data disk, in GB"
+variable "storage_size_gb" {
+  description = "The allocated storage size in GB"
   type        = number
   default     = 20
 }
@@ -41,19 +41,19 @@ variable "database_name" {
 }
 
 variable "high_availability" {
-  description = "Set to true to enable High Availability (REGIONAL), false for Single Zone (ZONAL)"
+  description = "Enable high availability (REGIONAL vs ZONAL)"
   type        = bool
   default     = false
 }
 
 variable "backups_enabled" {
-  description = "Set to true to enable automated backups"
+  description = "Enable automated backups"
   type        = bool
   default     = true
 }
 
 variable "deletion_protection" {
-  description = "Whether to enforce deletion protection on the instance"
+  description = "Whether to prevent accidental deletion of the instance"
   type        = bool
   default     = true
 }

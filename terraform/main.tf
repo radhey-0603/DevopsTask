@@ -1,7 +1,7 @@
-# resource "google_storage_bucket" "my_github_bucket" {
-#   name                        = "hack-team-ai-innovators_tfc_bucket"
-#   location                    = "europe-west1"
-#   force_destroy               = true
-#   public_access_prevention    = "enforced"
-#   uniform_bucket_level_access = true
-# }
+module "cloudrun_plugin" {
+  source = "./cloudrun_plugin"
+}
+
+module "cloudsql_plugin" {
+  source = "./cloudsql_plugin"
+}

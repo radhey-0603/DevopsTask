@@ -1,21 +1,33 @@
-resource "google_sql_database_instance" "main" {
-  name             = var.instance_name
-  database_version = "POSTGRES_15"
-  region           = var.region
-  deletion_protection = true
-
-  settings {
-    tier              = "db-custom-2-7680"
-    disk_size         = 20
-    availability_type = "ZONAL"
-
-    backup_configuration {
-      enabled = true
+terraform {
+  required_version = ">= 1.0.0"
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 5.0"
     }
   }
 }
 
-resource "google_sql_database" "database" {
-  name     = "db1"
-  instance = google_sql_database_instance.main.name
+resource "google_sql_database_instance" "default" {
+  name                = var.instance_name
+  project             = var.project_id
+  region              = var.region
+  database_version    = var.database_version
+  deletion_protection = var.deletion_protection
+
+  settings {
+    tier              = var.tier
+    disk_size         = var.disk_size
+    availability_type = var.high_availability ? "REGIONAL" : "ZONAL"
+
+    backup_configuration {
+      enabled = var.backups_enabled
+    }
+  }
+}
+
+resource "google_sql_database" "default" {
+  name     = var.database_name
+  instance = google_sql_database_instance.default.name
+  project  = var.project_id
 }

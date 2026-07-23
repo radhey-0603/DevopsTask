@@ -1,21 +1,50 @@
+terraform {
+  required_version = ">= 1.0"
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 5.0"
+    }
+  }
+}
+
 resource "google_cloud_run_v2_service" "main" {
   name     = var.service_name
   location = var.region
-  ingress  = "ALL"
+  ingress  = "INGRESS_TRAFFIC_ALL"
 
   template {
+    scaling {
+      min_instance_count = var.min_instances
+      max_instance_count = var.max_instances
+    }
+
     containers {
       image = var.container_image
+
       resources {
         limits = {
-          cpu    = "1"
-          memory = "512Mi"
+          cpu    = var.cpu
+          memory = var.memory
+        }
+      }
+
+      dynamic "env" {
+        for_each = var.env_vars
+        content {
+          name  = env.key
+          value = env.value
         }
       }
     }
-    scaling {
-      min_instance_count = 0
-      max_instance_count = 10
-    }
   }
+}
+
+resource "google_cloud_run_v2_service_iam_member" "noauth" {
+  count    = var.allow_unauthenticated ? 1 : 0
+  location = google_cloud_run_v2_service.main.location
+  project  = google_cloud_run_v2_service.main.project
+  name     = google_cloud_run_v2_service.main.name
+  role     = "roles/run.invoker"
+  member   = "allUsers"
 }
